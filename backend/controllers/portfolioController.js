@@ -34,7 +34,7 @@ export const removeFromPortfolio = async (req, res) => {
   const item = await Portfolio.findById(req.params.id);
 
   if (item && item.user.toString() === req.user._id.toString()) {
-    await item.remove();
+    await item.deleteOne();
     res.json({ message: 'Item removed from portfolio' });
   } else {
     res.status(404).json({ message: 'Item not found or unauthorized' });
@@ -81,7 +81,7 @@ export const removeFromWatchlist = async (req, res) => {
   const item = await Watchlist.findOne({ user: req.user._id, coinId: coinIdToRemove });
 
   if (item) {
-    await item.remove();
+    await item.deleteOne();
     res.json({ message: 'Coin removed from watchlist' });
   } else {
     res.status(404).json({ message: 'Watchlist item not found' });

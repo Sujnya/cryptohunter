@@ -37,7 +37,8 @@ const WatchlistPage = () => {
     } else {
       fetchWatchlist();
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, history]);
 
   const fetchWatchlist = async () => {
     try {

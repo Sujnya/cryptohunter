@@ -4,8 +4,11 @@ import { CryptoState } from "../CryptoContext";
 import { useHistory } from "react-router-dom";
 import axios from "axios";
 import { Pie } from "react-chartjs-2";
-import { jsPDF } from "jspdf";
-import "jspdf-autotable";
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import jsPDF from "jspdf";
+
+ChartJS.register(ArcElement, Tooltip, Legend);
+import autoTable from "jspdf-autotable";
 
 const useStyles = makeStyles((theme) => ({
   container: {
@@ -69,7 +72,8 @@ const PortfolioPage = () => {
     } else {
       fetchPortfolio();
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, history]);
 
   const fetchPortfolio = async () => {
     try {
@@ -107,7 +111,7 @@ const PortfolioPage = () => {
   const exportPDF = () => {
     const doc = new jsPDF();
     doc.text("Portfolio Summary", 20, 10);
-    doc.autoTable({
+    autoTable(doc, {
       head: [["Coin", "Amount", "Buy Price", "Current Price", "Value"]],
       body: portfolio.map(item => [
         item.symbol.toUpperCase(),
@@ -120,11 +124,31 @@ const PortfolioPage = () => {
     doc.save("portfolio.pdf");
   };
 
+  const exportExcel = () => {
+    let csvContent = "data:text/csv;charset=utf-8,Coin,Amount,Buy Price,Current Price,Total Value\n";
+    portfolio.forEach((row) => {
+      const currentPrice = currentPrices[row.coinId]?.[currency.toLowerCase()] || 0;
+      const totalValue = (row.amount * currentPrice).toFixed(2);
+      const rowData = [row.symbol.toUpperCase(), row.amount, row.buyPrice, currentPrice, totalValue];
+      csvContent += rowData.join(",") + "\n";
+    });
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "portfolio.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const chartData = {
     labels: portfolio.map(item => item.symbol.toUpperCase()),
     datasets: [{
       data: portfolio.map(item => item.amount * (currentPrices[item.coinId]?.[currency.toLowerCase()] || item.buyPrice)),
-      backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40"],
+      backgroundColor: [
+        "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40",
+        "#C9CBCF", "#52BE80", "#E67E22", "#5D6D7E", "#F4D03F", "#A569BD"
+      ],
     }]
   };
 
@@ -187,9 +211,14 @@ const PortfolioPage = () => {
         </div>
       )}
 
-      <Button variant="contained" className={classes.exportBtn} onClick={exportPDF}>
-        Export PDF
-      </Button>
+      <div style={{ display: "flex", gap: "20px", marginTop: "20px" }}>
+        <Button variant="contained" className={classes.exportBtn} onClick={exportPDF}>
+          Export PDF
+        </Button>
+        <Button variant="contained" style={{ backgroundColor: "#217346", color: "white", fontWeight: 700 }} onClick={exportExcel}>
+          Export Excel/CSV
+        </Button>
+      </div>
 
     </Container>
   );

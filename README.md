@@ -50,9 +50,3 @@ CryptoTrack is a full-stack real-time cryptocurrency price tracker and portfolio
    ```bash
    npm start
    ```
-
-## Deployment
-- **Frontend (Netlify):** Run `npm run build` in the root folder. You can drag and drop the newly created `build` folder directly into Netlify's web console. Remember to configure a redirect rule or configure your proxy URL if the backend is hosted elsewhere!
-- **Backend (Render / Railway):** Push the `backend` code to GitHub and link the repository to a Render/Railway Web Service. Make sure to define the Environment Variables matching your `.env` there too!
-
----
